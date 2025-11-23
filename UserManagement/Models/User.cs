@@ -14,7 +14,7 @@ namespace UserManagement.Models
         public string LastName { get; set; }
         [Required, StringLength(20)]
         public string UserName { get; set; }
-        [Required, StringLength(32)]
+        [Required, StringLength(60)]
         public string Password { get; set; }
         [Required, StringLength(50),EmailAddress]
         public string Email { get; set; }     

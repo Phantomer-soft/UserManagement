@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.EntityFrameworkCore;
 using UserManagement.DataAccess;
 using UserManagement.Interfaces;
 using UserManagement.Models;
@@ -7,9 +8,38 @@ namespace UserManagement.InterfaceImpelements
 {
     public class UserImplement : IUser
     {
-        public User ChangePassword(string username, string email)
+
+        string IUser.ChangePassword(string username, string password, string newpassword)
         {
             throw new NotImplementedException();
+        }
+
+        private void sendEmail(User user)
+        {
+           
+        }
+        public string ResetPassword(string usernameOrEmail)
+        {
+            if(string.IsNullOrEmpty(usernameOrEmail)) { throw new ArgumentNullException("Bu alan boş olamaz"); }
+            else 
+                using(var AppDbContext = new AppDbContext())
+                {
+                    try
+                    {
+                        var user = AppDbContext.Users.FirstOrDefault(u => u.UserName == usernameOrEmail || u.Email == usernameOrEmail);
+                        if (user != null)
+                        {
+                            sendEmail(user,islem);
+                        }
+                    }
+
+                    catch 
+                    {
+                        return "Bu e mail veya kullanıcı adına sahip hesap bulunamadı";
+                    }
+
+                    
+                }
         }
 
         public User ChangePassword(string username, string password, string newpassword)
@@ -62,15 +92,20 @@ namespace UserManagement.InterfaceImpelements
         }
 
         public bool Login(string username, string password)
-        {
-            using (var AppDbContext = new AppDbContext())
-            {
+        {          
+                using (var AppDbContext = new AppDbContext())
+                {
+                    // 1. Önce kullanıcıyı bul
+                    var user = AppDbContext.Users.FirstOrDefault(u => u.UserName == username);
 
-                var logUser = AppDbContext.Users.FirstOrDefault(u => u.UserName == username && BCrypt.Net.BCrypt.Verify(password, u.Password));
-                // BCRYPT DE BOOL DEĞER VERECEĞİ İÇİN İKİSİ DE TRUE OLURSA GİRİŞ SAĞLANACAK
-                if (logUser != null) return true;
-                return false;
-            }
+                    // 2. Kullanıcı yoksa false dön
+                    if (user == null)
+                        return false;
+
+                    // 3. Şifreyi kontrol et (memory'de)
+                    return BCrypt.Net.BCrypt.Verify(password, user.Password);
+                }
+            
         }
 
         public User Register(User user)
@@ -87,12 +122,13 @@ namespace UserManagement.InterfaceImpelements
                     throw new Exception("Şifre en az 6 karakter olmalı");
                 }
                 user.Password = BCrypt.Net.BCrypt.HashPassword(user.Password); // Şifrelerin hashlenerek saklanması güvenlik için önemliymiş 
-
                 AppDbContext.Users.Add(user);
                 AppDbContext.SaveChanges();
 
                 return user; // Eklenen kullanıcıyı döndür
             }
         }
+
+       
     }
 }

@@ -1,7 +1,4 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc;
-using UserManagement.InterfaceImpelements;
-using UserManagement.Interfaces;
+﻿using UserManagement.Interfaces;
 using UserManagement.Models;
 using UserManagement.Services.Interfaces;
 
@@ -9,14 +6,9 @@ public class UserServiceImplement : IUserService
 {
     private readonly IUser _userImplement;
 
-    public UserServiceImplement()
-    {
-    }
-
-    // Dependency Injection
     public UserServiceImplement(IUser userImplement)
     {
-        _userImplement = userImplement;
+        _userImplement = userImplement ?? throw new ArgumentNullException(nameof(userImplement));
     }
 
     public User ChangePassword(string username, string email)
@@ -51,7 +43,7 @@ public class UserServiceImplement : IUserService
 
     public bool Login(string username, string password)
     {
-       return _userImplement.Login(username, password);
+        return _userImplement.Login(username, password);
     }
 
     public User Register(User user)
